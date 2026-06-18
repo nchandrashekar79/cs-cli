@@ -1,6 +1,6 @@
 # cs-cli
 
-A PowerShell CLI tool to install pre-listed developer software in one go using the Windows Package Manager (**winget**).
+A PowerShell CLI tool (`cscli`) to install pre-listed developer software in one go using the Windows Package Manager (**winget**).
 
 ## Prerequisites
 
@@ -12,10 +12,10 @@ A PowerShell CLI tool to install pre-listed developer software in one go using t
 
 ```powershell
 # Clone the repo, then run:
-.\cs-cli.ps1
+cscli
 ```
 
-Or double-click `cs-cli.bat` to launch the interactive menu.
+Or double-click `cscli.bat` to launch the interactive menu.
 
 ## Available Software
 
@@ -30,10 +30,10 @@ Or double-click `cs-cli.bat` to launch the interactive menu.
 
 ### Interactive Menu
 
-Simply run the script without any parameters:
+Simply run the command without any parameters:
 
 ```powershell
-.\cs-cli.ps1
+cscli
 ```
 
 You'll see a numbered menu. Enter comma-separated numbers (e.g. `1,2,4`) or type `all` to install everything.
@@ -42,16 +42,16 @@ You'll see a numbered menu. Enter comma-separated numbers (e.g. `1,2,4`) or type
 
 ```powershell
 # Show the software catalog
-.\cs-cli.ps1 -List
+cscli -list
 
 # Install everything without prompts
-.\cs-cli.ps1 -InstallAll
+cscli -InstallAll
 
 # Install specific software by shorthand name
-.\cs-cli.ps1 -Install "java17,notepadpp"
+cscli -Install "java17,notepadpp"
 
 # Fully automated silent install (no colored output, no prompts)
-.\cs-cli.ps1 -InstallAll -Silent
+cscli -InstallAll -Silent
 ```
 
 ### Using the Batch Wrapper
@@ -59,7 +59,7 @@ You'll see a numbered menu. Enter comma-separated numbers (e.g. `1,2,4`) or type
 The `.bat` wrapper handles PowerShell's execution policy automatically:
 
 ```cmd
-cs-cli.bat -InstallAll
+cscli.bat -InstallAll
 ```
 
 ## Execution Policy
@@ -67,14 +67,14 @@ cs-cli.bat -InstallAll
 If you see an execution policy error, you can bypass it per session:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\cs-cli.ps1
+powershell -ExecutionPolicy Bypass -File .\cscli.ps1
 ```
 
-Or use the included `cs-cli.bat` which handles this automatically.
+Or use the included `cscli.bat` which handles this automatically.
 
 ## Extending the Catalog
 
-To add more software, edit `cs-cli.ps1` and add a new entry to the `$SoftwareCatalog` array:
+To add more software, edit `cscli.ps1` and add a new entry to the `$SoftwareCatalog` array:
 
 ```powershell
 [PSCustomObject]@{

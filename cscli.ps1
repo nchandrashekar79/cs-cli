@@ -4,7 +4,7 @@
 .DESCRIPTION
     Provides an interactive menu and command-line parameters to install pre-listed
     developer tools via the Windows Package Manager (winget). Requires admin rights.
-.PARAMETER List
+.PARAMETER list
     Show available software catalog and exit.
 .PARAMETER InstallAll
     Install all software without interactive prompting.
@@ -16,7 +16,7 @@
     .\cs-cli.ps1
     Run the interactive menu.
 .EXAMPLE
-    .\cs-cli.ps1 -List
+    .\cs-cli.ps1 -list
     Display the software catalog.
 .EXAMPLE
     .\cs-cli.ps1 -InstallAll
@@ -31,7 +31,7 @@
 
 [CmdletBinding()]
 param(
-    [switch]$List,
+    [switch]$list,
     [switch]$InstallAll,
     [string]$Install,
     [switch]$Silent
@@ -251,7 +251,7 @@ if (-not (Test-Admin)) {
 
     $scriptPath = $MyInvocation.MyCommand.Path
     $arguments = "-NoExit -File `"$scriptPath`""
-    if ($List)    { $arguments += " -List" }
+    if ($list)    { $arguments += " -list" }
     if ($InstallAll) { $arguments += " -InstallAll" }
     if ($Install)  { $arguments += " -Install `"$Install`"" }
     if ($Silent)   { $arguments += " -Silent" }
@@ -269,7 +269,7 @@ if (-not (Test-Winget)) {
 }
 
 # --- Route based on parameters ---
-if ($List) {
+if ($list) {
     Show-Catalog
     exit 0
 }
@@ -283,7 +283,7 @@ if ($Install) {
     $shorthandList = $Install -split ',' | ForEach-Object { $_.Trim() }
     $items = Get-SelectedSoftware -ShorthandNames $shorthandList
     if ($items.Count -eq 0) {
-        Write-Color "  No valid software matched. Use -List to see available options." "Yellow"
+        Write-Color "  No valid software matched. Use -list to see available options." "Yellow"
         exit 1
     }
     Install-Software -Items $items
