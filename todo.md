@@ -1,4 +1,4 @@
-Uninstall the software
+~~Uninstall the software~~ ✅
 Show installed software
 List
 Switch version 

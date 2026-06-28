@@ -173,9 +173,10 @@ Usage: cli tool <command> [options]
 Commands:
   list                           Show the software installation catalog
   install [options] [packages]   Install software
+  uninstall [options] [packages] Remove installed software
 
-Install options:
-  --all                          Install all software in the catalog
+Install / Uninstall options:
+  --all                          Target all software in the catalog
   --silent                       Suppress prompts and colored output
   --help                         Show this help message
 
@@ -186,6 +187,10 @@ Examples:
   cli tool install --all --silent
   cli tool install java17,notepadpp
   cli tool install --silent java17
+  cli tool uninstall nodejs
+  cli tool uninstall java17,notepadpp
+  cli tool uninstall --all
+  cli tool uninstall --all --silent
 
 "@
     if (-not $script:SilentFlag) {
@@ -339,6 +344,80 @@ function Install-Software {
     Write-Color "`n  Summary: $successCount installed, $skippedCount skipped, $failCount failed`n" "White"
 }
 
+function Uninstall-Software {
+    param([array]$Items)
+
+    if ($Items.Count -eq 0) {
+        Write-Color "`n  Nothing to uninstall." "Yellow"
+        return
+    }
+
+    $results = @()
+
+    foreach ($item in $Items) {
+        Write-Color "`n  -----------------------------------------" "DarkGray"
+        Write-Color "  Uninstalling: $($item.Name)..." "Cyan"
+        Write-Color "  Winget ID : $($item.PackageId)" "Gray"
+        Write-Color "  -----------------------------------------" "DarkGray"
+
+        $proc = Start-Process -FilePath "winget" -ArgumentList @(
+            "uninstall",
+            "--exact",
+            "--silent",
+            "--accept-source-agreements",
+            $item.PackageId
+        ) -NoNewWindow -Wait -PassThru
+
+        $status = "Unknown"
+        $color = "Gray"
+
+        switch ($proc.ExitCode) {
+            0 {
+                $status = "Uninstalled successfully"
+                $color = "Green"
+            }
+            1 {
+                $status = "Not installed or already removed"
+                $color = "Yellow"
+            }
+            default {
+                $status = "Failed (exit code: $($proc.ExitCode))"
+                $color = "Red"
+            }
+        }
+
+        Write-Color "  [$($item.Shorthand)] $status" $color
+        $results += [PSCustomObject]@{
+            Name   = $item.Name
+            Status = $status
+        }
+    }
+
+    # Summary Report
+    Write-Color "`n============================================" "Cyan"
+    Write-Color "           Uninstallation Summary" "Cyan"
+    Write-Color "============================================`n" "Cyan"
+
+    $successCount = 0
+    $skippedCount = 0
+    $failCount = 0
+
+    foreach ($r in $results) {
+        if ($r.Status -eq "Uninstalled successfully") {
+            Write-Color "  [OK]   $($r.Name)" "Green"
+            $successCount++
+        } elseif ($r.Status -eq "Not installed or already removed") {
+            Write-Color "  [SKIP] $($r.Name)" "Yellow"
+            $skippedCount++
+        } else {
+            Write-Color "  [FAIL] $($r.Name) - $($r.Status)" "Red"
+            $failCount++
+        }
+    }
+
+    Write-Color "`n  Summary: $successCount uninstalled, $skippedCount skipped, $failCount failed`n" "White"
+}
+
 function Show-MenuAndInstall {
     Show-Catalog
 
@@ -486,6 +565,25 @@ switch ($Command) {
         # No --all and no package args → interactive menu
         Show-MenuAndInstall
         exit 0
+    }
+    'uninstall' {
+        if ($script:AllFlag) {
+            Uninstall-Software -Items $SoftwareCatalog
+            exit 0
+        }
+        if ($script:PackageArgs.Count -gt 0) {
+            $items = Get-SelectedSoftware -ShorthandNames $script:PackageArgs
+            if ($items.Count -eq 0) {
+                Write-Color "  No valid software matched. Use 'cli tool list' to see available options." "Yellow"
+                exit 1
+            }
+            Uninstall-Software -Items $items
+            exit 0
+        }
+        # No --all and no package args → show usage
+        Write-Color "  Specify software to uninstall (e.g. 'cli tool uninstall nodejs') or use --all." "Yellow"
+        Show-Usage
+        exit 1
     }
     default {
         # No subcommand given with 'tool' → interactive menu (backward compatible)

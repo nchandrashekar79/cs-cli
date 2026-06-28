@@ -83,6 +83,27 @@ cli tool install --all --silent
 cli tool install --silent java11,notepadpp
 ```
 
+#### `cli tool uninstall`
+
+Uninstall software — specific packages or all:
+
+```powershell
+# Uninstall a single package by shorthand
+cli tool uninstall nodejs
+
+# Uninstall multiple packages
+cli tool uninstall java17,notepadpp
+
+# Uninstall everything
+cli tool uninstall --all
+
+# Fully automated silent uninstall
+cli tool uninstall --all --silent
+
+# Silent uninstall of specific packages
+cli tool uninstall --silent java11,notepadpp
+```
+
 ### Using the Batch Wrapper
 
 The `.bat` wrapper handles PowerShell's execution policy automatically:
